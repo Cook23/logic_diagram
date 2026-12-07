@@ -1,0 +1,38 @@
+- id: '1796659200001'
+  alias: VMC Auto
+  description: 'Remplace le flux Node-RED « VMC ». Marche 2 min après une demande
+    (binary_sensor.vmc_demande), arrêt 10 min après sa fin.'
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.vmc_demande
+    to: 'on'
+    for:
+      hours: 0
+      minutes: 2
+      seconds: 0
+  - trigger: state
+    entity_id:
+    - binary_sensor.vmc_demande
+    to: 'off'
+    for:
+      hours: 0
+      minutes: 10
+      seconds: 0
+  - trigger: homeassistant
+    event: start
+  conditions: []
+  actions:
+  - if:
+    - condition: state
+      entity_id: binary_sensor.vmc_demande
+      state: 'on'
+    then:
+    - action: fan.turn_on
+      target:
+        entity_id: fan.vmc
+    else:
+    - action: fan.turn_off
+      target:
+        entity_id: fan.vmc
+  mode: single

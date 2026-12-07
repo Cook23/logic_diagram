@@ -1,0 +1,32 @@
+
+# *** VMC : remplace le flux Node-RED « VMC » ***
+# Demande de ventilation : une pièce humide ou la hotte en marche,
+# ou une température extérieure favorable :
+#   18 à 25 °C          -> toute la journée
+#   sous 18 °C          -> de 13h à 15h (le plus chaud de la journée)
+#   au-dessus de 25 °C  -> de 3h à 5h (le plus frais de la nuit)
+# ET un coût de l'électricité (sensor.energy_tempo_cost) sous 0,5 €/kWh
+# (coût inconnu : la ventilation reste autorisée).
+# La marche/arrêt de fan.vmc est faite par l'automatisation « VMC Auto ».
+
+- binary_sensor:
+
+  - unique_id: vmc_demande
+    name: VMC Demande
+    state: >
+      {% set t = states('sensor.villeveyrac_temperature') | float(none) %}
+      {% set h = now().hour %}
+      {% set meteo = t is not none and (
+           (18 <= t <= 25)
+           or (t < 18 and 13 <= h < 15)
+           or (t > 25 and 3 <= h < 5) ) %}
+      {% set pieces = [
+           'switch.hotte_power_state',
+           'switch.eclairage_salle_de_bains',
+           'switch.eclairage_wc_haut',
+           'switch.eclairage_wc_bas',
+           'switch.eclairage_douche_haut',
+           'switch.eclairage_douche_bas' ] | select('is_state', 'on') | list %}
+      {% set cout = states('sensor.energy_tempo_cost') | float(none) %}
+      {% set cout_ok = cout is none or cout < 0.5 %}
+      {{ (meteo or pieces | count > 0) and cout_ok }}
