@@ -77,6 +77,10 @@ Consignes reprises des projets du même auteur (`Cook23/lowpass_dt`,
 
 ## Branches, versions, documents
 
+- Une ligne maintenue : `v0.1-dev` (branche par défaut du dépôt). Branche de travail pour les
+  pull requests : `claude/v0.1-dev-port` (depuis `v0.1-dev`), toujours celle-là, quel que soit le
+  nom donné à une session ; remise sur sa ligne après chaque merge. Rien n'est fusionné sans que
+  l'utilisateur le demande.
 - **La branche de travail est le dossier de travail** : chaque modification est commitée et
   poussée sur la branche de travail aussitôt, sans demander. Jamais sans demande : une PR, un
   merge, un commit ou un push ailleurs que sur la branche de travail.
